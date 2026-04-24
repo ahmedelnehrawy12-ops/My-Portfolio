@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahmed Nehrawy — Video Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --border: #1a1a1a;
+      --text: #ffffff;
+      --muted: #666666;
+      --accent: #ffffff;
+      --accent2: #888888;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Cinematic Custom Cursor */
+    .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 6px; height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10001;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, opacity 0.3s;
+    }
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 30px; height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s;
+    }
+    
+    body.cursor-hover .cursor-dot { width: 4px; height: 4px; opacity: 0.5; }
+    body.cursor-hover .cursor-ring { width: 60px; height: 60px; border-color: #fff; background: rgba(255,255,255,0.05); }
+
+    /* Film grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* CINEMATIC LOADER */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 20000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1s ease-in-out;
+    }
+    .loader-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.3em;
+      color: #fff;
+      opacity: 0;
+      animation: loaderFade 2.5s forwards;
+    }
+    .loader-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: #666;
+      margin-top: 10px;
+      opacity: 0;
+      animation: loaderFade 2.5s 0.5s forwards;
+    }
+    @keyframes loaderFade {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(5px); }
+      50% { opacity: 1; transform: translateY(0); filter: blur(0); }
+      100% { opacity: 0; transform: translateY(-10px); filter: blur(5px); }
+    }
+
+    /* TIMECODE UI */
+    .timecode-ui {
+      position: fixed;
+      bottom: 32px;
+      left: 48px;
+      z-index: 1000;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.3);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tc-dot {
+      width: 6px; height: 6px;
+      background: #ff3b30;
+      border-radius: 50%;
+      animation: pulseRed 1s infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+      /* PAGE TRANSITION OVERLAY */
+      #pageTransition {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        z-index: 30000;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+      }
+      body.transitioning #pageTransition {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      /* NEXT PROJECT SECTION */
+      #next-project {
+        padding: 160px 48px;
+        text-align: center;
+        border-top: 1px solid var(--border);
+        background: #050505;
+        transition: background 0.5s;
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+      }
+      #next-project:hover { background: #0a0a0a; }
+      .next-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 24px; }
+      .next-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 6rem); color: var(--text); line-height: 1; }
+      .next-title span { -webkit-text-stroke: 1px rgba(255,255,255,0.2); color: transparent; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      mix-blend-mode: normal;
+    }
+
+    nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(8, 8, 8, .9) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.15em;
+      color: var(--text);
+      text-decoration: none;
+      position: relative;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+      position: relative;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color .25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(255, 255, 255, 0.03) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 60%);
+    }
+
+    .hero-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 48px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+      opacity: .6;
+    }
+
+    .hero-reel-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 500;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeUp .8s .2s forwards;
+    }
+
+    .hero-reel-tag::before {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--text);
+      display: inline-block;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 12vw, 13rem);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeUp .9s .4s forwards;
+    }
+
+    .hero-title .accent {
+      color: var(--text);
+    }
+
+    .hero-title .outline {
+      -webkit-text-stroke: 1px rgba(240, 236, 230, 0.25);
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      opacity: 0;
+      animation: fadeUp .8s .6s forwards;
+    }
+
+    .hero-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--muted);
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      transition: border-color .3s, color .3s;
+    }
+
+    .hero-cta:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .hero-cta svg {
+      transition: transform .3s;
+    }
+
+    .hero-cta:hover svg {
+      transform: translateX(5px);
+    }
+
+    /* SCROLL HINT */
+    .scroll-hint {
+      position: absolute;
+      right: 48px;
+      bottom: 80px;
+      writing-mode: vertical-lr;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeIn 1s 1.2s forwards;
+    }
+
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+    }
+
+    /* STATS STRIP */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat {
+      padding: 36px 48px;
+      border-right: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp .7s forwards;
+    }
+
+    .stat:nth-child(1) {
+      animation-delay: .1s;
+    }
+
+    .stat:nth-child(2) {
+      animation-delay: .2s;
+    }
+
+    .stat:nth-child(3) {
+      animation-delay: .3s;
+    }
+
+    .stat:nth-child(4) {
+      animation-delay: .4s;
+      border-right: none;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.2rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* SECTION BASE */
+    section {
+      padding: 120px 48px;
+    }
+
+    .section-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 500;
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .section-tag::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--text);
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+
+    /* SERVICES */
+    #services {
+      background: var(--bg);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 64px;
+      border: 1px solid var(--border);
+    }
+
+    .service-card {
+      background: var(--bg);
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+      transition: background .3s;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--text);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .4s ease;
+    }
+
+    .service-card:hover {
+      background: var(--surface);
+    }
+
+    .service-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 24px;
+      transition: color .3s;
+    }
+
+    .service-card:hover .service-num {
+      color: var(--text);
+    }
+
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .service-tools {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: border-color .3s, color .3s;
+    }
+
+    .service-card:hover .tool-tag {
+      border-color: rgba(232, 201, 122, .3);
+      color: var(--accent);
+    }
+
+    /* ABOUT */
+    #about {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .about-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .about-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .about-visual-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 8, 8, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity .35s ease;
+      cursor: none;
+      z-index: 2;
+    }
+
+    .about-visual-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: linear-gradient(to top, rgba(8, 8, 8, .9) 0%, transparent 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .about-video-wrap:hover .video-controls {
+      opacity: 1;
+    }
+
+    .about-video-wrap.playing .video-controls {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: 1px solid rgba(232, 201, 122, .4);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+      flex-shrink: 0;
+      transition: border-color .25s, background .25s;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent);
+      background: rgba(232, 201, 122, .1);
+    }
+
+    .ctrl-btn svg {
+      color: var(--accent);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 2px;
+      cursor: none;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      border-radius: 2px;
+      transition: width .1s linear;
+    }
+
+    .ctrl-time {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .about-visual {
+      display: none;
+    }
+
+    .about-lower {
+      display: contents;
+    }
+
+    .play-icon {
+      width: 72px;
+      height: 72px;
+      border: 1px solid rgba(232, 201, 122, .5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .play-icon::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 10px 0 10px 18px;
+      border-color: transparent transparent transparent var(--accent);
+      margin-left: 4px;
+    }
+
+    .play-pulse {
+      position: absolute;
+      inset: -10px;
+      border: 1px solid rgba(232, 201, 122, .2);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .about-visual-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .about-corner {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .about-content .section-tag {
+      margin-bottom: 28px;
+    }
+
+    .about-body {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-top: 32px;
+    }
+
+    .about-body p+p {
+      margin-top: 20px;
+    }
+
+    .about-highlight {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .about-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 48px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(232, 201, 122, .3);
+      padding-bottom: 6px;
+      transition: border-color .3s;
+    }
+
+    .about-link:hover {
+      border-color: var(--text);
+    }
+
+    /* WORK */
+    #work {
+      background: var(--bg);
+    }
+
+    .work-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 64px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .work-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      cursor: none;
+      transition: border-color .3s;
+    }
+
+    .work-card:hover {
+      border-color: rgba(255, 255, 255, .3);
+    }
+
+    .work-card:first-child {
+      grid-column: span 2;
+    }
+
+    .work-thumb {
+      aspect-ratio: 16/9;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .work-card:first-child .work-thumb {
+      aspect-ratio: 21/9;
+    }
+
+    .work-thumb-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform .6s ease;
+    }
+
+    .work-card:hover .work-thumb-bg {
+      transform: scale(1.04);
+    }
+
+    .wt-1 {
+      background: linear-gradient(135deg, #000000 0%, #111111 50%, #222222 100%);
+    }
+
+    .wt-2 {
+      background: linear-gradient(135deg, #050505 0%, #151515 50%, #252525 100%);
+    }
+
+    .wt-3 {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+    }
+
+    .wt-grid {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255, 255, 255, .03) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255, 255, 255, .03) 40px);
+    }
+
+    .wt-label {
+      position: relative;
+      z-index: 2;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+    }
+
+    .work-info {
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .work-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .work-type {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .work-arrow {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      transition: border-color .3s, color .3s, transform .3s;
+    }
+
+    .work-card:hover .work-arrow {
+      border-color: var(--text);
+      color: var(--text);
+      transform: rotate(45deg);
+    }
+
+    /* CONTACT */
+    #contact {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 140px 48px;
+    }
+
+    .contact-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 32px;
+    }
+
+    .contact-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 10rem);
+      line-height: 0.9;
+      color: var(--text);
+      margin-bottom: 48px;
+    }
+
+    .contact-title .outline {
+      -webkit-text-stroke: 1px rgba(240, 236, 230, .2);
+      color: transparent;
+    }
+
+    .contact-ctas {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: var(--accent);
+      color: var(--bg);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: background .3s, transform .2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent2);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: border-color .3s, color .3s, transform .2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 32px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+    }
+
+    .footer-logo span {
+      color: var(--accent);
+    }
+
+    .footer-copy {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-socials a {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .25s;
+    }
+
+    .footer-socials a:hover {
+      color: var(--accent);
+    }
+
+    /* TESTIMONIALS */
+    #testimonials {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .testimonials-header {
+      margin-bottom: 64px;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 64px;
+    }
+
+    .testimonial-card {
+      background: var(--surface);
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+      transition: background .3s;
+    }
+
+    .testimonial-card:hover {
+      background: #161616;
+    }
+
+    .testimonial-quote {
+      font-size: 4rem;
+      font-family: 'Bebas Neue', sans-serif;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 24px;
+      transition: color .3s;
+    }
+
+    .testimonial-card:hover .testimonial-quote {
+      color: var(--accent);
+    }
+
+    .testimonial-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      font-style: italic;
+    }
+
+    .testimonial-stars {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+    }
+
+    .star {
+      width: 12px;
+      height: 12px;
+      fill: var(--accent);
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+    }
+
+    .author-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .author-avatar svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .author-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    .author-role {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 900px) {
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: .6;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* REVEAL ON SCROLL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* CINEMATIC TOAST NOTIFICATION */
+    #toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255, 255, 255, 0.9);
+      color: #000;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      z-index: 50000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 768px) {
+      #toast { bottom: 30px; font-size: 0.75rem; padding: 10px 20px; }
+    }
+
+    @media (max-width: 900px) {
+      nav {
+        padding: 20px 24px;
+      }
+
+      .nav-links {
+        gap: 24px;
+      }
+
+      #hero {
+        padding: 0 24px 60px;
+      }
+
+      .hero-line {
+        left: 24px;
+      }
+
+      section {
+        padding: 80px 24px;
+      }
+
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stat {
+        padding: 28px 24px;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #about {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .about-visual {
+        aspect-ratio: 3/2;
+      }
+
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .work-card:first-child {
+        grid-column: span 1;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .scroll-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- CINEMATIC TOAST -->
+<div id="toast">EMAIL COPIED TO CLIPBOARD</div>
+
+<!-- PAGE TRANSITION -->
+<div id="pageTransition"></div>
+
+<!-- CINEMATIC DUST PARTICLES -->
+<canvas id="dustCanvas" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none;"></canvas>
+
+<!-- CINEMATIC LOADER -->
+<div id="loader">
+  <div class="loader-logo">AHMED NEHRAWY</div>
+  <div class="loader-tag">STORYTELLING THROUGH THE LENS</div>
+</div>
+<script>
+  if (sessionStorage.getItem('loaderPlayed')) {
+    document.getElementById('loader').style.display = 'none';
+  }
+</script>
+
+<!-- TIMECODE UI -->
+<div class="timecode-ui">
+  <div class="tc-dot"></div>
+  <span id="globalTimecode">00:00:00:00</span>
+</div>
+
+  <!-- CURSOR -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">NEHRAWY<span>.</span></a>
+    <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html#services">Services</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="work.html">Work</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+
+    <div class="hero-reel-tag">Available for Projects</div>
+
+    <h1 class="hero-title">
+      VIDEO<br>
+      <span class="outline">EDITOR</span><br>
+      <span class="accent">&amp; STORYTELLER</span>
+    </h1>
+
+    <div class="hero-sub">
+      <p class="hero-desc">
+        Crafting compelling visual narratives — from short-form social content to long-form documentaries. Every frame
+        tells a story.
+      </p>
+      <a href="#work" class="hero-cta">
+        View Reel
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4-4 4M3 12h18" />
+        </svg>
+      </a>
+    </div>
+
+    <div class="scroll-hint">Scroll</div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Content Formats</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Client Satisfaction</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Frames Per Story</div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+
+    <!-- Video on the left -->
+    <div class="about-video-wrap reveal" id="aboutVisual">
+      <video class="about-video" id="showreel" src="الشوريل بتاعي.mp4" playsinline></video>
+
+      <div class="about-visual-overlay" id="videoOverlay" onclick="toggleVideo()">
+        <div class="play-icon">
+          <div class="play-pulse"></div>
+        </div>
+        <div class="about-visual-label">Portfolio Reel — Click to Play</div>
+      </div>
+
+      <div class="video-controls" id="videoControls">
+        <button class="ctrl-btn" id="playPauseBtn" onclick="toggleVideo()" aria-label="Play / Pause">
+          <svg id="iconPlay" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z" />
+          </svg>
+          <svg id="iconPause" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2" style="display:none">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4H6v16h4V4zM18 4h-4v16h4V4z" />
+          </svg>
+        </button>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="ctrl-time" id="ctrlTime">0:00 / 0:00</span>
+      </div>
+    </div>
+
+    <!-- Text on the right -->
+    <div class="about-content reveal">
+      <div class="section-tag">About Me</div>
+      <h2 class="section-title">WHO<br>I AM</h2>
+      <div class="about-body">
+        <p>A <span class="about-highlight">freelance video editor</span> with years of experience turning raw footage —
+          and sometimes just audio — into cinematic, story-driven content that resonates.</p>
+        <p>I work across the full spectrum: from viral short-form social edits to <span
+            class="about-highlight">long-form YouTube productions</span> and <span class="about-highlight">historical
+            documentaries</span> where I source every frame from scratch.</p>
+        <p>My toolset lives in the Adobe ecosystem. My work lives in the details — the timing of a cut, the weight of a
+          sound, the mood of a grade.</p>
+      </div>
+      <a href="work.html" class="about-link">
+        View Work
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4-4 4M3 12h18" />
+        </svg>
+      </a>
+    </div>
+
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-tag reveal">What I Do</div>
+    <h2 class="section-title reveal">SERVICES</h2>
+
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <div class="service-name">Short-Form Social</div>
+        <p class="service-desc">High-impact Reels, TikToks, and YouTube Shorts engineered for retention and engagement —
+          hooks, captions, and motion effects that stop the scroll.</p>
+        <div class="service-tools">
+          <span class="tool-tag">Premiere Pro</span>
+          <span class="tool-tag">After Effects</span>
+          <span class="tool-tag">CapCut</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <div class="service-name">Long-Form YouTube</div>
+        <p class="service-desc">Structured, polished long-form edits with pacing control, chapter flow, b-roll
+          integration, and retention-optimized storytelling.</p>
+        <div class="service-tools">
+          <span class="tool-tag">Premiere Pro</span>
+          <span class="tool-tag">After Effects</span>
+          <span class="tool-tag">Illustrator</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <div class="service-name">Documentary &amp; Historical</div>
+        <p class="service-desc">Full self-sourced production from audio-only briefs — archival footage research,
+          atmospheric grading, and cinematic storytelling for history-driven content.</p>
+        <div class="service-tools">
+          <span class="tool-tag">Premiere Pro</span>
+          <span class="tool-tag">After Effects</span>
+          <span class="tool-tag">Self-Sourced Footage</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="testimonials-header">
+      <div class="section-tag reveal">Client Feedback</div>
+      <h2 class="section-title reveal">WHAT THEY<br>SAY</h2>
+    </div>
+
+    <div class="testimonials-grid">
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">&ldquo;</div>
+        <p class="testimonial-text">احسنت جميل جدا.</p>
+        <div class="testimonial-stars">
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+        </div>
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="4" fill="#3a3a3a" />
+              <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#3a3a3a" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="author-name">Saad Qsm</div>
+            <div class="author-role">Lawyer On TikTok</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">&ldquo;</div>
+        <p class="testimonial-text">حلو اوي.</p>
+        <div class="testimonial-stars">
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+        </div>
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="4" fill="#3a3a3a" />
+              <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#3a3a3a" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="author-name">Motakamel Team</div>
+            <div class="author-role">Marketing Agency</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">&ldquo;</div>
+        <p class="testimonial-text">It is great. Thank you very much!.</p>
+        <div class="testimonial-stars">
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+        </div>
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="4" fill="#3a3a3a" />
+              <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#3a3a3a" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="author-name">VlueConn Team</div>
+            <div class="author-role">Online Website</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">&ldquo;</div>
+        <p class="testimonial-text">الله ينور الافكتات حلوه اوي.</p>
+        <div class="testimonial-stars">
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          <svg class="star" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+        </div>
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="4" fill="#3a3a3a" />
+              <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#3a3a3a" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="author-name">Coach Kareem</div>
+            <div class="author-role">Coach On Instagram</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <section id="contact">
+    <div class="contact-eyebrow reveal">Let's Work Together</div>
+    <h2 class="contact-title reveal">
+      GET IN<br>
+      <span class="outline">TOUCH</span>
+    </h2>
+    <div class="contact-ctas reveal">
+      <a href="https://web.whatsapp.com/send/?phone=01092326285&text&type=phone_number&app_absent=0" target="_blank" class="btn-primary" style="background: #25D366; color: #fff; border: none;">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        WhatsApp Me
+      </a>
+      <a href="javascript:void(0)" onclick="copyEmail()" class="btn-primary">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+        </svg>
+        Email Me
+      </a>
+      <a href="work.html" class="btn-secondary">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4-4 4M3 12h18" />
+        </svg>
+        View Work
+      </a>
+    </div>
+  </section>
+
+  <!-- NEXT PROJECT -->
+  <a href="portfolio_1.html" id="next-project" class="reveal">
+    <div class="next-label">Next Project</div>
+    <div class="next-title">FASHION <span>FILM</span> 2025</div>
+  </a>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">NEHRAWY<span>.</span></div>
+    <div class="footer-copy">© 2025 Ahmed Nehrawy — All rights reserved</div>
+    <div class="footer-socials">
+      <a href="work.html">Work</a>
+      <a href="https://web.whatsapp.com/send/?phone=01092326285&text&type=phone_number&app_absent=0" target="_blank">WhatsApp</a>
+      <a href="https://www.upwork.com/freelancers/~0160851f75e0b5b67c" target="_blank">Upwork</a>
+    </div>
+  </footer>
+
+  <script>
+    // Always scroll to top on refresh
+    if (history.scrollRestoration) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+
+    // Showreel player
+    const video = document.getElementById('showreel');
+    const overlay = document.getElementById('videoOverlay');
+    const wrap = document.getElementById('aboutVisual');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconPause = document.getElementById('iconPause');
+    const fill = document.getElementById('progressFill');
+    const timeEl = document.getElementById('ctrlTime');
+    const progWrap = document.getElementById('progressWrap');
+
+    function fmt(s) {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ':' + String(sec).padStart(2, '0');
+    }
+
+    function toggleVideo() {
+      if (video.paused) {
+        video.play();
+        overlay.classList.add('hidden');
+        wrap.classList.add('playing');
+        iconPlay.style.display = 'none';
+        iconPause.style.display = '';
+      } else {
+        video.pause();
+        overlay.classList.remove('hidden');
+        wrap.classList.remove('playing');
+        iconPlay.style.display = '';
+        iconPause.style.display = 'none';
+      }
+    }
+
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      fill.style.width = (video.currentTime / video.duration * 100) + '%';
+      timeEl.textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
+    });
+
+    // Click on progress bar to seek
+    progWrap.addEventListener('click', (e) => {
+      if (!video.duration) return;
+      const rect = progWrap.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      video.currentTime = ratio * video.duration;
+    });
+
+    // Revert UI when video ends
+    video.addEventListener('ended', () => {
+      overlay.classList.remove('hidden');
+      wrap.classList.remove('playing');
+      iconPlay.style.display = '';
+      iconPause.style.display = 'none';
+    });
+
+    // Cinematic Cursor Logic
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0;
+    let dotX = 0, dotY = 0;
+    let ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function updateCursor() {
+      // Dot follows fast
+      dotX += (mouseX - dotX) * 0.25;
+      dotY += (mouseY - dotY) * 0.25;
+      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
+
+      // Ring follows with inertia (slower)
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+
+      requestAnimationFrame(updateCursor);
+    }
+    requestAnimationFrame(updateCursor);
+
+    const interactives = document.querySelectorAll('a, button, .work-card, .service-card');
+    interactives.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => obs.observe(r));
+    // Global Timecode logic
+    function updateTimecode() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const f = String(Math.floor(now.getMilliseconds() / 40)).padStart(2, '0');
+      document.getElementById('globalTimecode').textContent = `${h}:${m}:${s}:${f}`;
+      requestAnimationFrame(updateTimecode);
+    }
+    updateTimecode();
+
+    // Loader removal (Run once per session)
+    window.addEventListener('load', () => {
+      const loader = document.getElementById('loader');
+      if (!loader) return;
+
+      if (sessionStorage.getItem('loaderPlayed')) {
+        loader.remove();
+        return;
+      }
+
+      setTimeout(() => {
+        loader.style.opacity = '0';
+        sessionStorage.setItem('loaderPlayed', 'true');
+        setTimeout(() => loader.remove(), 1000);
+      }, 2500);
+    });
+
+    // Hover Scrubbing for Videos
+    document.querySelectorAll('video').forEach(v => {
+      v.addEventListener('mousemove', (e) => {
+        if (v.paused) {
+          const rect = v.getBoundingClientRect();
+          const ratio = (e.clientX - rect.left) / rect.width;
+          v.currentTime = ratio * v.duration;
+        }
+      });
+    });
+    // Cinematic Dust Particles Logic
+    const canvas = document.getElementById('dustCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+ 
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+ 
+    class Particle {
+      constructor() {
+        this.init();
+      }
+      init() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.3;
+        this.speedY = (Math.random() - 0.5) * 0.3;
+        this.opacity = Math.random() * 0.5;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+          this.init();
+        }
+      }
+      draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+ 
+    for (let i = 0; i < 80; i++) {
+      particles.push(new Particle());
+    }
+ 
+    function animateDust() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateDust);
+    }
+    animateDust();
+
+  // Page Transition Logic
+  document.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      // Only transition for actual page changes, not anchors
+      if (href && href !== '#' && !href.startsWith('#') && !href.startsWith('mailto:') && !href.startsWith('http')) {
+        e.preventDefault();
+        document.body.classList.add('transitioning');
+        setTimeout(() => {
+          window.location.href = href;
+        }, 500);
+      }
+    });
+  });
+  // Email Copy Logic
+  function copyEmail() {
+    const email = 'ahmedelnehrawy@proton.me';
+    navigator.clipboard.writeText(email).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    });
+  }
+</script>
+</body>
+
+</html>

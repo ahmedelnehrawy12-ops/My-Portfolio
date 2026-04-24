@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work — Ahmed Nehrawy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --border: #1a1a1a;
+      --text: #ffffff;
+      --muted: #666666;
+      --accent: #ffffff;
+      --accent2: #888888;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Custom Global Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 10px;
+      transition: background 0.3s;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    
+    /* SUBTLE BACKGROUND FLOW (MIST) */
+    .mist-container {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .mist-blob {
+      position: absolute;
+      width: 90vw;
+      height: 90vw;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+      filter: blur(120px);
+      border-radius: 50%;
+      animation: mistMove 30s infinite alternate ease-in-out;
+      top: -20%; left: -20%;
+    }
+    .mist-blob:nth-child(2) {
+      width: 70vw; height: 70vw;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.02) 0%, transparent 70%);
+      animation-duration: 40s;
+      animation-delay: -10s;
+      right: -20%; top: -10%;
+      left: auto;
+    }
+    @keyframes mistMove {
+      0% { transform: translate(-5%, -5%) scale(1); }
+      100% { transform: translate(5%, 5%) scale(1.05); }
+    }
+
+    /* Cinematic Custom Cursor */
+    .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 6px; height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10001;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, opacity 0.3s;
+    }
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 30px; height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s;
+    }
+    
+    body.cursor-hover .cursor-dot { width: 4px; height: 4px; opacity: 0.5; }
+    body.cursor-hover .cursor-ring { width: 60px; height: 60px; border-color: #fff; background: rgba(255,255,255,0.05); }
+
+    /* Film grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* CINEMATIC LOADER */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 20000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1s ease-in-out, visibility 1s;
+    }
+    #loader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.3em;
+      color: #fff;
+      opacity: 0;
+      animation: loaderFade 2.5s forwards;
+    }
+
+    .loader-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: #666;
+      margin-top: 10px;
+      opacity: 0;
+      animation: loaderFade 2.5s 0.5s forwards;
+    }
+
+    @keyframes loaderFade {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+        filter: blur(5px);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-10px);
+        filter: blur(5px);
+      }
+    }
+
+    /* TIMECODE UI */
+    .timecode-ui {
+      position: fixed;
+      bottom: 32px;
+      left: 48px;
+      z-index: 1000;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tc-dot {
+      width: 6px;
+      height: 6px;
+      background: #ff3b30;
+      border-radius: 50%;
+      animation: pulseRed 1s infinite;
+    }
+
+    @keyframes pulseRed {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    /* PAGE TRANSITION OVERLAY */
+    #pageTransition {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 30000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    body.transitioning #pageTransition {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* CINEMATIC TOAST NOTIFICATION */
+    #toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255, 255, 255, 0.9);
+      color: #000;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      z-index: 50000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      #toast {
+        bottom: 30px;
+        font-size: 0.75rem;
+        padding: 10px 20px;
+      }
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(8, 8, 8, .9) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.15em;
+      color: var(--text);
+      text-decoration: none;
+      position: relative;
+    }
+
+    .nav-logo span {
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+      position: relative;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color .25s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      padding: 160px 48px 80px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 40%, #252525 0%, #0a0a0a 80%, #000000 100%);
+      z-index: -1;
+    }
+
+    .page-header-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 48px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+      opacity: .6;
+    }
+
+    .page-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 500;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeUp .8s .2s forwards;
+    }
+
+    .page-eyebrow::before {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--text);
+      display: inline-block;
+    }
+
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 11rem);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp .9s .4s forwards;
+    }
+
+    .page-title .outline {
+      -webkit-text-stroke: 1px rgba(240, 236, 230, 0.25);
+      color: transparent;
+    }
+
+    .page-desc {
+      max-width: 480px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--muted);
+      line-height: 1.5;
+      font-style: italic;
+      margin-top: 32px;
+      opacity: 0;
+      animation: fadeUp .8s .6s forwards;
+    }
+
+    /* FILTER TABS */
+    .filter-bar {
+      padding: 40px 48px;
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      cursor: none;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .filter-btn.active {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, .4);
+    }
+    .mobile-only { display: none !important; }
+    .desktop-only { display: block; }
+    /* WORK GRID */
+    .work-section {
+      padding: 80px 48px 120px;
+    }
+
+    .work-section {
+      position: relative;
+    }
+
+    .work-grid {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 60px 48px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .work-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .work-card {
+      flex-shrink: 0;
+      width: calc((100% - 72px) / 2.5);
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      cursor: none;
+      z-index: 1;
+    }
+
+    .work-card[data-category="short-form"] {
+      width: calc((100% - 144px) / 4);
+    }
+
+    .work-card:hover,
+    .work-card.is-playing {
+      border-color: var(--text) !important;
+      transform: scale(1.1) !important;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8) !important;
+      z-index: 100 !important;
+    }
+
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 56px;
+      height: 56px;
+      background: rgba(17, 17, 17, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      cursor: pointer;
+      z-index: 10;
+      transition: background .3s, transform .3s, border-color .3s;
+    }
+
+    .slider-arrow:hover {
+      background: var(--text);
+      color: var(--bg);
+      transform: translateY(-50%) scale(1.1);
+      border-color: var(--text);
+    }
+
+    .slider-arrow.left {
+      left: 12px;
+    }
+
+    .slider-arrow.right {
+      right: 12px;
+    }
+
+    .work-card.featured {
+      grid-column: span 12;
+    }
+
+    .work-thumb {
+      aspect-ratio: 16/9;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .work-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      cursor: auto;
+    }
+
+    /* CUSTOM PLAYER STYLES */
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 8, 8, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity .35s ease;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .video-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: linear-gradient(to top, rgba(8, 8, 8, .9) 0%, transparent 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .work-thumb:hover .video-controls {
+      opacity: 1;
+    }
+
+    .work-card.is-playing .video-controls {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, .4);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color .25s, background .25s;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--text);
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .ctrl-btn svg {
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 2px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--text);
+      width: 0%;
+      border-radius: 2px;
+      transition: width .1s linear;
+    }
+
+    .ctrl-time {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .play-icon {
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(255, 255, 255, .5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .play-icon::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 8px 0 8px 14px;
+      border-color: transparent transparent transparent white;
+      margin-left: 3px;
+    }
+
+    .play-pulse {
+      position: absolute;
+      inset: -8px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: .6;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    .work-card[data-category="short-form"] .work-thumb {
+      aspect-ratio: 9/16;
+    }
+
+    .work-card.featured .work-thumb {
+      aspect-ratio: 21/9;
+    }
+
+    .work-thumb-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform .6s ease;
+    }
+
+    .work-card:hover .work-thumb-bg {
+      transform: scale(1.04);
+    }
+
+    .wt-1 {
+      background: linear-gradient(135deg, #000000 0%, #111111 50%, #222222 100%);
+    }
+
+    .wt-2 {
+      background: linear-gradient(135deg, #050505 0%, #151515 50%, #252525 100%);
+    }
+
+    .wt-3 {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+    }
+
+    .wt-4 {
+      background: linear-gradient(135deg, #080808 0%, #181818 50%, #282828 100%);
+    }
+
+    .wt-5 {
+      background: linear-gradient(135deg, #050505 0%, #101010 50%, #151515 100%);
+    }
+
+    .wt-grid {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255, 255, 255, .03) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255, 255, 255, .03) 40px);
+    }
+
+    .wt-label {
+      position: relative;
+      z-index: 2;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+    }
+
+    .work-info {
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .work-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .work-type {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .work-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .work-tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .work-arrow {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: border-color .3s, color .3s, transform .3s;
+    }
+
+    .work-card:hover .work-arrow {
+      border-color: var(--text);
+      color: var(--text);
+      transform: rotate(45deg);
+    }
+
+    /* CUSTOM PLAYER STYLES */
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 8, 8, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity .35s ease;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .video-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: linear-gradient(to top, rgba(8, 8, 8, .9) 0%, transparent 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .work-thumb:hover .video-controls {
+      opacity: 1;
+    }
+
+    .work-card.is-playing .video-controls {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, .4);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color .25s, background .25s;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--text);
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .ctrl-btn svg {
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 2px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--text);
+      width: 0%;
+      border-radius: 2px;
+      transition: width .1s linear;
+    }
+
+    .ctrl-time {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .play-icon {
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(255, 255, 255, .5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .play-icon::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 8px 0 8px 14px;
+      border-color: transparent transparent transparent white;
+      margin-left: 3px;
+    }
+
+    .play-pulse {
+      position: absolute;
+      inset: -8px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: .6;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* NEW CINEMATIC CONTACT */
+    .cta-strip {
+      position: relative;
+      width: 100%;
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 100px 24px;
+      background: #000;
+      border-top: 1px solid var(--border);
+    }
+    .contact-bg-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .contact-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.3;
+      filter: grayscale(1) brightness(0.5);
+      transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cta-strip:hover .contact-bg-img {
+      transform: scale(1.08);
+    }
+    .contact-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.85) 100%);
+    }
+    .contact-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 1000px;
+    }
+    .cta-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 24px;
+      display: block;
+    }
+    .cta-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 10vw, 10rem);
+      line-height: 0.85;
+      letter-spacing: -0.01em;
+      margin-bottom: 60px;
+      color: #fff;
+    }
+    .cta-title .outline {
+      -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+      color: transparent;
+    }
+    .cta-btns {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .btn-magnetic {
+      position: relative;
+      padding: 22px 48px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #fff;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .wa-btn {
+      background: rgba(37, 211, 102, 0.1);
+      border: 1px solid rgba(37, 211, 102, 0.25);
+      backdrop-filter: blur(15px);
+      color: #25D366;
+    }
+    .wa-btn:hover {
+      background: #25D366;
+      border-color: #25D366;
+      color: #000;
+      box-shadow: 0 0 40px rgba(37, 211, 102, 0.4);
+    }
+    .home-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+    }
+    .home-btn:hover {
+      background: #fff;
+      color: #000;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
+    }
+    .btn-magnetic span {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 32px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+    }
+
+    .footer-logo span {
+      color: var(--text);
+    }
+
+    .footer-copy {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-socials a {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .25s;
+    }
+
+    .footer-socials a:hover {
+      color: var(--text);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      nav {
+        padding: 16px 20px;
+      }
+
+      .nav-links {
+        gap: 20px;
+      }
+
+      .page-header {
+        padding: 100px 20px 40px;
+      }
+
+      .page-title {
+        font-size: clamp(4rem, 18vw, 7rem);
+        line-height: 0.85;
+      }
+
+      .page-desc {
+        font-size: 0.85rem;
+        margin-top: 20px;
+      }
+
+      .page-header-line {
+        left: 20px;
+      }
+
+      .filter-bar {
+        padding: 20px;
+        gap: 8px;
+      }
+
+      .filter-wrapper { position: relative; display: flex; align-items: center; }
+      .filter-bar {
+        padding: 20px 40px; /* Space for arrows */
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        gap: 12px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        border-bottom: 1px solid var(--border);
+        scroll-snap-type: x mandatory;
+        width: 100%;
+      }
+      .filter-bar::-webkit-scrollbar { display: none; }
+      .filter-btn { flex-shrink: 0; white-space: nowrap; font-size: 0.65rem; padding: 6px 16px; border: 1px solid var(--border); border-radius: 20px; scroll-snap-align: center; }
+
+      .filter-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 32px; height: 32px;
+        z-index: 10;
+        background: rgba(0,0,0,0.8);
+      }
+      .filter-arrow.left { left: 5px; }
+      .filter-arrow.right { right: 5px; }
+      .mobile-only { display: flex !important; }
+
+      .work-section {
+        padding: 20px 20px 60px;
+      }
+
+      .work-grid {
+        gap: 24px;
+        padding: 40px 0;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+      }
+      .work-grid::-webkit-scrollbar { display: none; }
+
+      .work-card { width: 80vw !important; border-radius: 12px; scroll-snap-align: center; }
+      .work-card[data-category="short-form"] { width: 80vw !important; }
+
+      .slider-arrow {
+        display: flex !important;
+        width: 44px;
+        height: 44px;
+        background: rgba(17, 17, 17, 0.9);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 50%;
+        backdrop-filter: blur(5px);
+        z-index: 100;
+      }
+      .slider-arrow.left { left: 10px; }
+      .slider-arrow.right { right: 10px; }
+
+      .cta-strip {
+        padding: 60px 20px;
+      }
+
+      .cta-title {
+        font-size: 2.5rem;
+      }
+
+      footer {
+        padding: 40px 20px;
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+        font-size: 0.75rem;
+      }
+
+      .mobile-only { display: flex !important; }
+      .desktop-only { display: none !important; }
+
+      /* Disable Custom Cursor and Video Scaling on Mobile */
+      .cursor,
+      .cursor-ring {
+        display: none !important;
+      }
+
+      body,
+      a,
+      button,
+      .work-card,
+      .filter-btn {
+        cursor: auto !important;
+      }
+
+      .work-card:hover,
+      .work-card.is-playing {
+        transform: none !important;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4) !important;
+      }
+    }
+
+    /* MAGNETIC NAV */
+    .nav-links a {
+      display: inline-block;
+      padding: 10px 15px;
+      transition: color 0.3s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* SPLIT TEXT REVEAL */
+    .split-line {
+      overflow: hidden;
+      display: block;
+    }
+    .split-char {
+      display: inline-block;
+      transform: translateY(100%);
+      opacity: 0;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s;
+    }
+    .visible .split-char {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    /* Global Reveal Update */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CINEMATIC TOAST REMOVED -->
+
+  <!-- PAGE TRANSITION -->
+  <div id="pageTransition"></div>
+
+  <!-- CINEMATIC BACKGROUND LAYERS -->
+  <div class="mist-container">
+    <div class="mist-blob"></div>
+    <div class="mist-blob"></div>
+  </div>
+
+  <!-- CINEMATIC DUST PARTICLES -->
+  <canvas id="dustCanvas"
+    style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none;"></canvas>
+
+  <!-- CINEMATIC LOADER -->
+  <div id="loader">
+    <div class="loader-logo">AHMED NEHRAWY</div>
+    <div class="loader-tag">STORYTELLING THROUGH THE LENS</div>
+  </div>
+  <script>
+    // Optimized Loader Logic
+    window.addEventListener('load', () => {
+      const loader = document.getElementById('loader');
+      if (loader) {
+        setTimeout(() => {
+          loader.classList.add('fade-out');
+          sessionStorage.setItem('loaderPlayed', 'true');
+        }, 1500);
+      }
+    });
+    // Fallback hide
+    setTimeout(() => {
+      const loader = document.getElementById('loader');
+      if (loader && !loader.classList.contains('fade-out')) {
+        loader.classList.add('fade-out');
+      }
+    }, 4000);
+  </script>
+
+  <!-- TIMECODE UI -->
+  <div class="timecode-ui">
+    <div class="tc-dot"></div>
+    <span id="globalTimecode">00:00:00:00</span>
+  </div>
+
+  <!-- CURSOR -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">NEHRAWY<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="work.html" class="active">Work</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="index.html#testimonials">Feedback</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-bg"></div>
+    <div class="page-header-line"></div>
+    <div class="page-eyebrow">Selected Projects</div>
+    <h1 class="page-title">MY<br><span class="outline">WORK</span></h1>
+    <p class="page-desc">A curated selection of projects spanning documentary, short-form social, and long-form YouTube
+      â€” each one built frame by frame.</p>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-wrapper reveal">
+    <div class="slider-arrow filter-arrow left mobile-only" onclick="scrollSection('filterBar', -1)">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 19l-7-7 7-7"/></svg>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" onclick="filterWork('short-form', this)">Short-Form Social</button>
+      <button class="filter-btn" onclick="filterWork('logo-animation', this)">Logo Animation</button>
+      <button class="filter-btn" onclick="filterWork('ui-animation', this)">UI Animation</button>
+      <button class="filter-btn" onclick="filterWork('documentary', this)">Documentary &amp; Historical</button>
+      <button class="filter-btn" onclick="filterWork('long-form', this)">Long-Form YouTube</button>
+    </div>
+    <div class="slider-arrow filter-arrow right mobile-only" onclick="scrollSection('filterBar', 1)">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+  </div>
+
+  <!-- WORK GRID -->
+  <div class="work-section">
+    <div class="slider-arrow left" onclick="slideGrid(-1)">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </div>
+    <div class="slider-arrow right" onclick="slideGrid(1)">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </div>
+    <div class="work-grid" id="workGrid">
+      <!-- Short Form -->
+      <div class="work-card reveal" data-category="short-form" data-index="1" id="work-short-1">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/1.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Motakamel </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-motakamel"
+                style="color:inherit; text-decoration:underline;">Motakamel Agency</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="2" id="work-short-2">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/2.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Saad Qsm </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-saad"
+                style="color:inherit; text-decoration:underline;">Saad Qsm</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="3" id="work-short-3">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/3.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Motakamel </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-motakamel"
+                style="color:inherit; text-decoration:underline;">Motakamel Agency</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="4">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/4.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Short Form 4</div>
+            <div class="work-type">Social Content</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="5" id="work-short-5">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/5.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Saad Qsm </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-saad"
+                style="color:inherit; text-decoration:underline;">Saad Qsm</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="6" id="work-short-6">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/7.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Motakamel </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-motakamel"
+                style="color:inherit; text-decoration:underline;">Motakamel Agency</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="7" id="work-short-7">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/8.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Motakamel </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-motakamel"
+                style="color:inherit; text-decoration:underline;">Motakamel Agency</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card reveal" data-category="short-form" data-index="9" id="work-short-9">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/10.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Saad Qsm </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-saad"
+                style="color:inherit; text-decoration:underline;">Saad Qsm</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="10" id="work-short-10">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/11.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Motakamel </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-motakamel"
+                style="color:inherit; text-decoration:underline;">Motakamel Agency</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="11" id="work-short-11">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/12.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Motakamel </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-motakamel"
+                style="color:inherit; text-decoration:underline;">Motakamel Agency</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="12" id="work-short-12">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/13.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Saad Qsm </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-saad"
+                style="color:inherit; text-decoration:underline;">Saad Qsm</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="short-form" data-index="13" id="work-short-13">
+        <div class="work-thumb">
+          <video class="work-video" src="Short Form/14.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            SHORT FORM</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Saad Qsm </div>
+            <div class="work-type">Social Content / Client: <a href="index.html#testimonial-saad"
+                style="color:inherit; text-decoration:underline;">Saad Qsm</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logo Animation -->
+      <div class="work-card reveal" data-category="logo-animation" data-index="14">
+        <div class="work-thumb">
+          <video class="work-video" src="Logo Animation/Global Precomp(1).mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            LOGO ANIMATION</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Logo Animation 1</div>
+            <div class="work-type">Motion Graphics</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="logo-animation" data-index="15">
+        <div class="work-thumb">
+          <video class="work-video" src="Logo Animation/animated loo22go.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            LOGO ANIMATION</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Logo Animation 2</div>
+            <div class="work-type">Motion Graphics</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="logo-animation" data-index="16">
+        <div class="work-thumb">
+          <video class="work-video" src="Logo Animation/end.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            LOGO ANIMATION</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Logo Animation 3</div>
+            <div class="work-type">Motion Graphics</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="logo-animation" data-index="17">
+        <div class="work-thumb">
+          <video class="work-video" src="Logo Animation/logo.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            LOGO ANIMATION</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Logo Animation 4</div>
+            <div class="work-type">Motion Graphics</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="logo-animation" data-index="18">
+        <div class="work-thumb">
+          <video class="work-video" src="Logo Animation/real time.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            LOGO ANIMATION</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Logo Animation 5</div>
+            <div class="work-type">Motion Graphics</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UI -->
+      <div class="work-card reveal" data-category="ui-animation" data-index="19" id="work-ui-1">
+        <div class="work-thumb">
+          <video class="work-video" src="UI/final ae.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            UI ANIMATION</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">ValueConn — Dashboard Interface</div>
+            <div class="work-type">App Interaction / Client: <a href="index.html#testimonial-valueconn"
+                style="color:inherit; text-decoration:underline;">VlueConn Team</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historical -->
+      <div class="work-card reveal" data-category="documentary" data-index="20">
+        <div class="work-thumb">
+          <video class="work-video" src="hISTORICAL/the vid.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            DOCUMENTARY</div>
+        </div>
+        <div class="work-info">
+          <div>
+            <div class="work-name">Documentary 1</div>
+            <div class="work-type">Historical Edit</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card reveal" data-category="documentary" data-index="21">
+        <div class="work-thumb">
+          <video class="work-video" src="hISTORICAL/المخبر الاقتصادي 1.mp4" controls preload="metadata"></video>
+          <div class="wt-label"
+            style="position: absolute; top: 16px; left: 16px; background: rgba(8,8,8,0.7); color: var(--text); border-radius: 8px;">
+            DOCUMENTARY</div>
+        </div>
+        <div class="work-info">
+            <div class="work-name">Documentary 2</div>
+            <div class="work-type"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CTA STRIP -->
+  <div class="cta-strip">
+    <div class="contact-bg-wrap">
+      <img src="cinematic_contact_bg_1776886404213.png" alt="Contact Background" class="contact-bg-img" loading="lazy">
+      <div class="contact-overlay"></div>
+    </div>
+    
+    <div class="contact-content reveal">
+      <div class="cta-eyebrow">Ready to tell your story?</div>
+      <h2 class="cta-title section-title">
+        LET'S CREATE<br>
+        SOMETHING<br>
+        LEGENDARY
+      </h2>
+      <div class="cta-btns">
+        <a href="https://wa.me/201092326285" target="_blank" class="btn-magnetic wa-btn">
+          <span>WhatsApp Me</span>
+        </a>
+        <a href="index.html" class="btn-magnetic home-btn">
+          <span>Back to Home</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">NEHRAWY<span>.</span></div>
+    <div class="footer-copy">© 2025 Ahmed Nehrawy — All rights reserved</div>
+    <div class="footer-socials">
+      <a href="work.html">Work</a>
+      <a href="https://wa.me/201092326285"
+        target="_blank">WhatsApp</a>
+      <a href="https://www.upwork.com/freelancers/~0160851f75e0b5b67c" target="_blank">Upwork</a>
+    </div>
+  </footer>
+
+  <script>
+
+
+    // Always scroll to top
+    if (history.scrollRestoration) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+
+    // Cinematic Cursor Logic
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0;
+    let dotX = 0, dotY = 0;
+    let ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function updateCursor() {
+      // Dot follows fast
+      dotX += (mouseX - dotX) * 0.25;
+      dotY += (mouseY - dotY) * 0.25;
+      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
+
+      // Ring follows with inertia (slower)
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+
+      requestAnimationFrame(updateCursor);
+    }
+    requestAnimationFrame(updateCursor);
+
+    const interactives = document.querySelectorAll('a, button, .filter-btn, .work-card');
+    interactives.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // Slider Controls
+    function slideGrid(dir) {
+      const grid = document.getElementById('workGrid');
+      const card = grid.querySelector('.work-card');
+      if (!card) return;
+      const amount = card.offsetWidth + 48; // card width + gap
+      grid.scrollBy({ left: dir * amount, behavior: 'smooth' });
+    }
+
+    // Filter, Shuffle, and Auto-pause
+    document.addEventListener('DOMContentLoaded', () => {
+      const workGrid = document.getElementById('workGrid');
+      const allCards = Array.from(document.querySelectorAll('.work-card'));
+      const videos = document.querySelectorAll('.work-video');
+
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      window.filterWork = function (cat, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Clear grid
+        allCards.forEach(card => card.remove());
+
+        let cardsToShow = [];
+
+        cardsToShow = allCards.filter(card => card.dataset.category === cat);
+        // Sort back to original order for categories
+        cardsToShow.sort((a, b) => parseInt(a.dataset.index) - parseInt(b.dataset.index));
+
+        // Re-append
+        cardsToShow.forEach(card => {
+          workGrid.appendChild(card);
+        });
+
+        // Reset scroll
+        workGrid.scrollLeft = 0;
+      };
+
+      // Initialize Custom Players
+      function formatTime(s) {
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return m + ':' + String(sec).padStart(2, '0');
+      }
+
+      videos.forEach(video => {
+        const thumb = video.closest('.work-thumb');
+        const card = video.closest('.work-card');
+
+        // Remove default controls (just in case)
+        video.removeAttribute('controls');
+        video.style.cursor = 'pointer';
+
+        // Inject Overlay
+        const overlay = document.createElement('div');
+        overlay.className = 'video-overlay';
+        overlay.innerHTML = `
+        <div class="play-icon"><div class="play-pulse"></div></div>
+      `;
+        thumb.appendChild(overlay);
+
+        // Inject Controls
+        const controls = document.createElement('div');
+        controls.className = 'video-controls';
+        controls.innerHTML = `
+        <button class="ctrl-btn play-pause-btn">
+          <svg class="icon-play" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+          <svg class="icon-pause" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none"><path d="M10 4H6v16h4V4zM18 4h-4v16h4V4z"/></svg>
+        </button>
+        <div class="progress-wrap"><div class="progress-fill"></div></div>
+        <span class="ctrl-time">0:00 / 0:00</span>
+      `;
+        thumb.appendChild(controls);
+
+        const playPauseBtn = controls.querySelector('.play-pause-btn');
+        const iconPlay = controls.querySelector('.icon-play');
+        const iconPause = controls.querySelector('.icon-pause');
+        const progressFill = controls.querySelector('.progress-fill');
+        const progressWrap = controls.querySelector('.progress-wrap');
+        const timeDisplay = controls.querySelector('.ctrl-time');
+
+        function toggle() {
+          if (video.paused) {
+            // Pause others
+            videos.forEach(v => { if (v !== video) v.pause(); });
+            video.play();
+          } else {
+            video.pause();
+          }
+        }
+
+        // Events
+        [video, overlay, playPauseBtn].forEach(el => el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggle();
+        }));
+
+        video.addEventListener('play', () => {
+          overlay.classList.add('hidden');
+          card.classList.add('is-playing');
+          iconPlay.style.display = 'none';
+          iconPause.style.display = '';
+          document.querySelectorAll('.work-card').forEach(c => { if (c !== card) c.classList.remove('is-playing'); });
+        });
+
+        video.addEventListener('pause', () => {
+          overlay.classList.remove('hidden');
+          card.classList.remove('is-playing');
+          iconPlay.style.display = '';
+          iconPause.style.display = 'none';
+        });
+
+        video.addEventListener('ended', () => {
+          overlay.classList.remove('hidden');
+          card.classList.remove('is-playing');
+          iconPlay.style.display = '';
+          iconPause.style.display = 'none';
+        });
+
+        video.addEventListener('timeupdate', () => {
+          if (!video.duration) return;
+          const percent = (video.currentTime / video.duration) * 100;
+          progressFill.style.width = percent + '%';
+          timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+        });
+
+        progressWrap.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const rect = progressWrap.getBoundingClientRect();
+          const ratio = (e.clientX - rect.left) / rect.width;
+          video.currentTime = ratio * video.duration;
+        });
+      });
+
+      // Filtering Logic
+      const filterBtns = document.querySelectorAll('.filter-btn');
+
+      // Initial load logic: handles parameters or defaults
+      const params = new URLSearchParams(window.location.search);
+      const filter = params.get('filter');
+
+      if (filter) {
+        const btn = document.querySelector(`.filter-btn[onclick*="${filter}"]`);
+        if (btn) {
+          filterWork(filter, btn);
+        } else {
+          triggerDefaultFilter();
+        }
+      } else {
+        triggerDefaultFilter();
+      }
+
+      function triggerDefaultFilter() {
+        const activeBtn = document.querySelector('.filter-btn.active');
+        if (activeBtn) {
+          const match = activeBtn.getAttribute('onclick').match(/'([^']+)'/);
+          if (match) window.filterWork(match[1], activeBtn);
+        }
+      }
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => obs.observe(r));
+
+
+    // Force scroll to top on load
+    if (history.scrollRestoration) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    // Global Timecode logic
+    function updateTimecode() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const f = String(Math.floor(now.getMilliseconds() / 40)).padStart(2, '0');
+      document.getElementById('globalTimecode').textContent = `${h}:${m}:${s}:${f}`;
+      requestAnimationFrame(updateTimecode);
+    }
+    updateTimecode();
+
+    // Improved Loader Removal Logic
+    function hideLoader() {
+      const loader = document.getElementById('loader');
+      if (!loader) return;
+
+      loader.style.opacity = '0';
+      sessionStorage.setItem('loaderPlayed', 'true');
+      setTimeout(() => loader.remove(), 1000);
+    }
+
+    // Force hide loader after a maximum of 4 seconds regardless of assets
+    const loaderTimeout = setTimeout(hideLoader, 4000);
+
+    window.addEventListener('load', () => {
+      clearTimeout(loaderTimeout); // Clear timeout if page loads faster
+      setTimeout(hideLoader, 1500); // Give it a little breathing room for cinematic feel
+    });
+
+    if (sessionStorage.getItem('loaderPlayed')) {
+      const loader = document.getElementById('loader');
+      if (loader) loader.remove();
+    }
+
+    // Hover Scrubbing for Videos
+    document.querySelectorAll('video').forEach(v => {
+      v.addEventListener('mousemove', (e) => {
+        if (v.paused) {
+          const rect = v.getBoundingClientRect();
+          const ratio = (e.clientX - rect.left) / rect.width;
+          v.currentTime = ratio * v.duration;
+        }
+      });
+    });
+    // Cinematic Dust Particles Logic
+    const canvas = document.getElementById('dustCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.init();
+      }
+      init() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.3;
+        this.speedY = (Math.random() - 0.5) * 0.3;
+        this.opacity = Math.random() * 0.5;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+          this.init();
+        }
+      }
+      draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateDust() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateDust);
+    }
+    animateDust();
+
+    // Hover Video Preview logic removed as requested
+    
+    // Page Transition Logic
+    document.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        // Only transition for actual page changes, not anchors
+        if (href && href !== '#' && !href.startsWith('#') && !href.startsWith('mailto:') && !href.startsWith('http')) {
+          e.preventDefault();
+          document.body.classList.add('transitioning');
+          setTimeout(() => {
+            window.location.href = href;
+          }, 500);
+        }
+      });
+    });
+    // Magnetic Navigation Logic
+    const navLinks = document.querySelectorAll('.nav-links a');
+    navLinks.forEach(link => {
+      link.addEventListener('mousemove', e => {
+        const rect = link.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        link.style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+      });
+      link.addEventListener('mouseleave', () => {
+        link.style.transform = 'translate(0, 0)';
+      });
+    });
+
+    // Split Text Animation Utility
+    function initSplitText() {
+      const titles = document.querySelectorAll('.section-title, .page-title, .cta-title');
+      titles.forEach(title => {
+        const text = title.innerHTML;
+        const lines = text.split('<br>');
+        title.innerHTML = lines.map(line => {
+          return `<span class="split-line"><span class="split-line-inner">${line}</span></span>`;
+        }).join('');
+        
+        title.querySelectorAll('.split-line-inner').forEach((inner, i) => {
+          inner.style.display = 'block';
+          inner.style.transform = 'translateY(100%)';
+          inner.style.opacity = '0';
+          inner.style.transition = `transform 1s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.15}s, opacity 1s ease ${i * 0.15}s`;
+        });
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            entry.target.querySelectorAll('.split-line-inner').forEach(inner => {
+              inner.style.transform = 'translateY(0)';
+              inner.style.opacity = '1';
+            });
+          }
+        });
+      }, { threshold: 0.1 });
+
+      titles.forEach(t => observer.observe(t));
+    }
+    initSplitText();
+
+    // Mobile Slider Logic
+    function slideGrid(dir) {
+      const grid = document.getElementById('workGrid');
+      if (!grid) return;
+      const card = grid.querySelector('.work-card:not([style*="display: none"])');
+      if (!card) return;
+      const amount = (card.offsetWidth + 24) * dir; // width + gap
+      grid.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+
+    // Scroll section helper
+    function scrollSection(id, dir) {
+      const grid = document.getElementById(id);
+      if (!grid) return;
+      const cards = grid.children;
+      if (cards.length === 0) return;
+      const cardWidth = (cards[0].offsetWidth + 24) * dir;
+      grid.scrollBy({ left: cardWidth, behavior: 'smooth' });
+    }
+
+    // Counter Animation Logic (Placeholder if stats added later)
+    function initCounters() {
+      const counters = document.querySelectorAll('.stat-num');
+      if (counters.length === 0) return;
+      // ... same logic as index.html
+    }
+    initCounters();
+
+    // Magnetic Buttons Effect
+    const magneticBtns = document.querySelectorAll('.btn-magnetic');
+    magneticBtns.forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+        if (btn.querySelector('span')) {
+          btn.querySelector('span').style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`;
+        }
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate(0, 0)';
+        if (btn.querySelector('span')) {
+          btn.querySelector('span').style.transform = 'translate(0, 0)';
+        }
+      });
+    });
+
+  </script>
+</body>
+
+</html>
